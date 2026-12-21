@@ -339,6 +339,7 @@ body.pub{background:#fff}body.pub #app{max-width:none;padding:0}.show{--se:"Noto
 .pw6{grid-template-columns:1fr 1fr}
 .pw6 .opt{min-width:0;overflow-wrap:anywhere}
 .imf{margin-top:12px;font-size:15px}.imf b{display:block;margin-bottom:2px}
+.lnk.dk{color:#A3473F;margin-left:12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -346,13 +347,13 @@ body.pub{background:#fff}body.pub #app{max-width:none;padding:0}.show{--se:"Noto
 <script>
 // ===== 連線設定 =====
 // 網站放在 GitHub Pages 時：把 Apps Script 部署後的網址（結尾 /exec）貼在下面兩個引號中間
-var API_URL = 'https://script.google.com/macros/s/AKfycbzO_U7YNOf6aqQsoDVJEy-goLyuK6ROf9LIA9A5kjUR_JPsR0DflnpZssUq1LyveS68/exec';
+var API_URL = 'https://script.google.com/macros/s/AKfycbw1wQW-kfq9UBnCUHn9G8fKaK-wTsSV-q6lXVREkTBa0hxByuSz5RdpghGd9789cKzi/exec';
 var IN_GAS = (typeof google !== 'undefined' && !!google.script);
 var VIEW = IN_GAS ? '<?= view ?>' : ((new URLSearchParams(location.search).get('view') === 'admin' || location.hash === '#admin') ? 'admin' : 'kid');
 var DEMO = !IN_GAS && !API_URL;
 
 // 固定資料（由共用引擎算好；完整的規則在 耕水.gs）
-var X = {"STATUS":{"1":"已到","3":"未到","4":"事假","5":"病假","6":"休息日活動出席","7":"喪假","8":"其他","9":"休息"},"MOODS":[["開心","😄"],["還不錯","🙂"],["普通","😐"],["好累","😩"],["難過","😢"],["生氣","😠"],["擔心","😟"]],"HW":{"1":"完成","2":"部分完成","3":"無作業"},"ACT":{"1":"寫作業","2":"玩桌遊","3":"放風／公園玩耍","4":"練習樂器","5":"耍廢","9":"其他／特定活動"},"AVATARS":["🐶","🐱","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐧","🐤","🦄","🐢","🐙","🦋","🐳","🐿️","🦉","🐞","🐬","🦒","🐘"]};
+var X = {"STATUS":{"1":"已到","3":"未到","4":"事假","5":"病假","6":"休息日活動出席","7":"喪假","8":"其他","9":"休息"},"MOODS":[["開心","😄"],["還不錯","🙂"],["普通","😐"],["好累","😩"],["難過","😢"],["生氣","😠"],["擔心","😟"]],"HW":{"1":"完成","2":"部分完成","3":"無作業"},"ACT":{"1":"寫作業","2":"玩桌遊","3":"放風／公園玩耍","4":"練習樂器","5":"耍廢","9":"其他活動"},"AVATARS":["🐶","🐱","🐰","🦊","🐻","🐼","🐨","🐯","🦁","🐸","🐵","🐧","🐤","🦄","🐢","🐙","🦋","🐳","🐿️","🦉","🐞","🐬","🦒","🐘"]};
 function dnum(ds) { var a = ds.split('-'); return Math.floor(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 864e5); }
 function dstr(n) { var t = new Date(n * 864e5); return t.getUTCFullYear() + '-' + pad2(t.getUTCMonth() + 1) + '-' + pad2(t.getUTCDate()); }
 X.addDays = function (ds, k) { return dstr(dnum(ds) + k); }; X.dow = function (ds) { return (dnum(ds) + 4) % 7; }; X.wstart = function (ds) { return X.addDays(ds, -((X.dow(ds) + 6) % 7)); };
@@ -686,7 +687,7 @@ function drawToday(r) {
     dayActBar(r) + '<div class="bar"><b class="grow">' + (filt ? (cut ? ST[came] : GROUPS[filt][0]) + '的孩子（' + list.length + ' 位）' : '全部（' + rows.length + ' 位）') + '</b>' + (filt ? '<button class="btn w sm" id="all">看全部</button>' : '<span class="note">點上面的數字，看是哪些孩子</span>') + '</div>' +
     (list.length ? '' : '<div class="msg">沒有' + (filt ? (cut ? ST[came] : GROUPS[filt][0]) : '') + '的孩子</div>') +
     list.map(function (x, i) {
-      var other = (x.acts ? x.acts.split(',') : []).filter(function (a) { return a !== '1' || (r.def && r.def.a !== '1'); }).map(function (a) { return ACTN[a]; }).join('、');
+      var other = (x.acts ? x.acts.split(',') : []).filter(function (a) { return a !== '1' || (r.def && r.def.a !== '1'); }).map(function (a) { return a === '9' && x.actNote ? ACTN[a] + '（' + x.actNote + '）' : ACTN[a]; }).join('、');
       return '<button class="row" data-i="' + i + '"><div class="av" style="' + tone(x.code) + '">' + avHTML(x.code, x.avatar) + '</div><div class="mid"><div class="name">' + nmTag(x) + ' <span class="tag">' + (x.grade === '2' ? '中子' : '小子') + '</span></div><div class="sub">' +
         (x.time ? '' + esc(x.time.slice(11)) + '　' : '') + (x.status === '1' || x.status === '2' || x.status === '6' ? '' + STAR + x.points + '　' : '') + (x.hw ? '作業：' + HWN[x.hw] + '　' : '') + (other ? '活動：' + other + '　' : '') + (x.special === 'Y' ? '特殊事件　' : '') + (x.wish ? '' : '') + '</div></div>' + stChip(x.status) + '</button>';
     }).join('');
@@ -705,7 +706,7 @@ function dayActBar(r) {
 }
 function dayActModal(r) {
   var sel = [], m = modal('<h3 style="margin:0 0 6px">所有孩子的活動</h3><div class="note" style="text-align:left">' + fmtD(r.date) + '　選好後，每個孩子都會勾選這些活動（可複選）。</div><div class="opts" id="dc" style="margin:14px 0">' + Object.keys(ACTN).map(function (k) { return '<button class="opt" data-v="' + k + '">' + ACTN[k] + '</button>'; }).join('') + '</div>' +
-    '<div class="fld" id="dn" style="display:none"><label for="dt1">活動說明</label><input class="in" id="dt1" maxlength="40" placeholder="例如看電影"></div><div class="note" style="text-align:left">已簽到的馬上更改，還沒到的孩子簽到後自動帶入。個別改過的孩子不會被蓋掉。</div><div class="btnrow"><button class="btn w" id="cx">取消</button><button class="btn" id="sv" disabled>套用到所有孩子</button></div>');
+    '<div class="fld" id="dn" style="display:none"><label for="dt1">是什麼活動</label><input class="in" id="dt1" maxlength="40" placeholder="例如看電影"></div><div class="note" style="text-align:left">已簽到的馬上更改，還沒到的孩子簽到後自動帶入。個別改過的孩子不會被蓋掉。</div><div class="btnrow"><button class="btn w" id="cx">取消</button><button class="btn" id="sv" disabled>套用到所有孩子</button></div>');
   [].forEach.call(m.querySelectorAll('#dc .opt'), function (b) { b.onclick = function () { var i = sel.indexOf(b.dataset.v); if (i >= 0) sel.splice(i, 1); else sel.push(b.dataset.v); b.classList.toggle('on', i < 0); $('#dn', m).style.display = sel.indexOf('9') >= 0 ? '' : 'none'; $('#sv', m).disabled = !sel.length; }; });
   $('#cx', m).onclick = closeModal;
   $('#sv', m).onclick = function () {
@@ -723,8 +724,8 @@ function editor(x, after) {
     (isToday && x.status !== '1' && x.status !== '2' && x.status !== '6' ? '<button class="btn g sm" id="ci" style="margin-top:10px;width:100%">代登簽到</button>' : '') +
     '<div class="fld"><label>出勤狀態</label><select class="in" id="st"><option value="">（待簽到）</option>' + Object.keys(ST).map(function (k) { return '<option value="' + k + '"' + (x.status === k ? ' selected' : '') + '>' + k + ' ' + ST[k] + '</option>'; }).join('') + '</select><div class="hint">改成未到或請假，連續天數會重新算；改回「已到」會自動補回</div></div>' +
     '<div class="fld" id="hwF"><label>作業完成</label><div class="opts" id="hw">' + Object.keys(HWN).map(function (k) { return '<button class="opt" data-v="' + k + '">' + HWN[k] + '</button>'; }).join('') + '</div><div class="hint">預設為「完成」，有例外才改</div></div>' +
-    '<div class="fld" id="acF"><label>活動</label><div class="opts" id="ac">' + Object.keys(ACTN).map(function (k) { return '<button class="opt" data-v="' + k + '">' + ACTN[k] + '</button>'; }).join('') + '<button class="opt" id="mo" style="border-style:dashed">＋ 還有其他活動</button></div><div class="hint">' + (x.def ? '這一天預設為「' + esc(actNames(x.def.a)) + '」，這裡可以改這個孩子的（可複選）' : '預設為「寫作業」，有其他活動才點進去選（可複選）') + '</div></div>' +
-    '<div class="fld" id="anF"><label>活動說明</label><input class="in" id="an" maxlength="40" value="' + esc(x.actNote) + '" placeholder="例如休息日活動名稱"><div class="hint">不要寫可辨識孩子的資訊</div></div>' +
+    '<div class="fld" id="acF"><label>活動</label><div class="opts" id="ac">' + Object.keys(ACTN).map(function (k) { return '<button class="opt" data-v="' + k + '">' + ACTN[k] + '</button>'; }).join('') + '<button class="opt" id="mo" style="border-style:dashed">＋ 更多活動</button></div><div class="hint">' + (x.def ? '這一天預設為「' + esc(actNames(x.def.a)) + '」，這裡可以改這個孩子的（可複選）' : '預設為「寫作業」，有其他活動才點進去選（可複選）') + '</div></div>' +
+    '<div class="fld" id="anF"><label for="an">是什麼活動</label><input class="in" id="an" maxlength="40" value="' + esc(x.actNote) + '" placeholder="例如看電影、校外教學"><div class="hint">不要寫可辨識孩子的資訊</div></div>' +
     '<div class="note" id="lockmsg" style="text-align:left;display:none">出勤狀態是「已到、休息日活動出席、其他」時，才能填作業與活動。</div>' +
     '<div class="fld"><label>特殊事件</label><div class="opts" id="sp"><button class="opt' + (special === 'Y' ? '' : ' on') + '" data-v="N">否</button><button class="opt' + (special === 'Y' ? ' on' : '') + '" data-v="Y">是</button></div>' +
     '<textarea class="in" id="sn" rows="2" maxlength="200" style="margin-top:6px;' + (special === 'Y' ? '' : 'display:none') + '" placeholder="簡單敘述，例如看醫生、跟同學吵架、情緒低落">' + esc(x.specialNote) + '</textarea><div class="hint">不得填寫可辨識個人的資訊；孩子端與儀表板不會顯示內容</div></div>' +
@@ -738,7 +739,7 @@ function editor(x, after) {
   function paint() {
     opts('#hw').forEach(function (o) { o.classList.toggle('on', o.dataset.v === hw); });
     opts('#ac').forEach(function (o) { o.classList.toggle('on', acts.indexOf(o.dataset.v) >= 0); o.style.display = more || o.dataset.v === '1' ? '' : 'none'; });
-    $('#mo', m).style.display = more ? 'none' : ''; $('#anF', m).style.display = more ? '' : 'none';
+    $('#mo', m).style.display = more ? 'none' : ''; $('#anF', m).style.display = acts.indexOf('9') >= 0 ? '' : 'none';
   }
   opts('#hw').forEach(function (b) { b.onclick = function () { hw = b.dataset.v; paint(); }; });
   opts('#ac').forEach(function (b) { b.onclick = function () { var i = acts.indexOf(b.dataset.v); if (i >= 0) acts.splice(i, 1); else acts.push(b.dataset.v); paint(); }; });
@@ -828,7 +829,7 @@ function drawKids(a) {
   var ks = a.kids, rmv = a.removed || [];
   pane().innerHTML = '<div class="bar"><div class="grow"><b>孩子名單（' + ks.length + ' 位）</b></div><button class="btn w sm" id="imp">匯入名單</button><button class="btn sm" id="add">＋ 新增</button></div>' +
     '<input class="in" id="kf" type="search" aria-label="搜尋孩子" placeholder="搜尋姓名、暱稱、學校" value="' + esc(kFind) + '"><div class="opts" id="kg2" style="margin:10px 0"></div><div id="kl"></div>' +
-    (rmv.length ? '<div class="card" style="margin-top:14px"><h3>已移出名單（' + rmv.length + '）</h3>' + rmv.map(function (k) { return '<div class="bar" style="margin:4px 0"><b class="grow">' + nmTag(k) + '</b><button class="btn w sm" data-rs="' + k.code + '">恢復</button></div>'; }).join('') + '</div>' : '');
+    (rmv.length ? '<div class="card" style="margin-top:14px"><h3>已移出名單（' + rmv.length + '）</h3>' + rmv.map(function (k) { return '<div class="bar" style="margin:4px 0"><b class="grow">' + nmTag(k) + '</b><button class="btn w sm" data-rs="' + k.code + '">恢復</button><button class="lnk dk" data-dk="' + k.code + '">永久刪除</button></div>'; }).join('') + '</div>' : '');
   function row(k) { return '<button class="row" data-c="' + k.code + '"><div class="av" style="' + tone(k.code) + '">' + avHTML(k.code, k.avatar) + '</div><div class="mid"><div class="name">' + nmTag(k) + '</div><div class="sub">' + (!k.nick ? '還沒填暱稱　' : '') + (!k.name ? '還沒填姓名　' : '') + (k.birth ? ageOf(k.birth) + '　' : k.bmonth ? '生日 ' + k.bmonth + ' 月　' : '') + (k.school ? esc(k.school) + '　' : '') + (k.health ? '有健康註記' : '') + '</div></div><div style="text-align:right"><b style="font-size:20px">' + STAR + k.bal + '</b><div class="note">點</div></div></button>'; }
   function draw() {
     var q = kFind.trim().toLowerCase(), hit = ks.filter(function (k) { return !q || [k.name, k.nick, k.school].join('|').toLowerCase().indexOf(q) >= 0; });
@@ -838,6 +839,13 @@ function drawKids(a) {
     [].forEach.call($('#kl').querySelectorAll('.row'), function (b) { b.onclick = function () { kidEditor(ks.filter(function (k) { return k.code === b.dataset.c; })[0]); }; });
   }
   draw(); $('#kf').oninput = function () { kFind = this.value; draw(); };
+  [].forEach.call(pane().querySelectorAll('[data-dk]'), function (b) { b.onclick = function () {
+    var k = rmv.filter(function (x) { return x.code === b.dataset.dk; })[0], n = nm(k);
+    var m2 = modal('<h3 style="margin:0 0 6px">永久刪除 ' + esc(n) + '？</h3><div class="note" style="text-align:left">姓名、聯絡人、健康狀況、地址等個人資料會全部刪除，<b>不能恢復</b>。<br>出勤和點數紀錄會留著，只用來算統計，報告裡會顯示「已刪除的孩子」。</div><div class="fld"><label for="dk1">確定的話，請輸入孩子的名字「' + esc(k.nick || k.name || n) + '」</label><input class="in" id="dk1" autocomplete="off"></div><div class="btnrow"><button class="btn w" id="cx">取消</button><button class="btn" id="dk2" disabled>永久刪除</button></div>');
+    $('#dk1', m2).oninput = function () { $('#dk2', m2).disabled = this.value.trim() !== (k.nick || k.name || n); };
+    $('#cx', m2).onclick = closeModal;
+    $('#dk2', m2).onclick = function () { var f = busy(this, '刪除中…'); call('deleteKid', pw, k.code).then(function (r) { f(); if (!r.ok) { toast(r.msg || '失敗'); return; } closeModal(); toast('已永久刪除'); dropCache(); loadKids(); }, function () { f(); oops(); }); };
+  }; });
   [].forEach.call(pane().querySelectorAll('[data-rs]'), function (b) { b.onclick = function () { var f = busy(b, '處理中…'); call('restoreKid', pw, b.dataset.rs).then(function (r) { if (!r.ok) { f(); toast(r.msg || '失敗'); return; } toast('已恢復'); dropCache(); loadKids(); }, function () { f(); oops(); }); }; });
   $('#imp').onclick = function () { importModal(ks); };
   $('#add').onclick = function () { var f = busy(this, '新增中…'); call('addKid', pw).then(function (r) { if (!r.ok) { f(); toast(r.msg || '失敗'); return; } openKid = r.code; toast('已新增一位，請填資料'); dropCache(); loadKids(); }, function () { f(); oops(); }); };
